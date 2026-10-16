@@ -104,9 +104,11 @@
 /* food tags */
 .food-strip { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; max-width:1100px; margin:0 auto; }
 @media(max-width:768px){ .food-strip{ grid-template-columns:1fr 1fr; } }
-.food-chip { background:#fff; border:1px solid var(--border); border-top:3px solid var(--susuki); padding:20px 18px; text-align:center; }
-.food-chip .fi { font-size:26px; }
-.food-chip .fh { font-family:'Shippori Mincho',serif; font-size:15px; margin:8px 0 5px; color:var(--ink); }
+.food-chip { background:#fff; border:1px solid var(--border); overflow:hidden; text-align:center; transition:box-shadow .35s ease, transform .35s ease; }
+.food-chip:hover { box-shadow:0 14px 30px rgba(33,26,20,.16); transform:translateY(-3px); }
+.food-chip .fimg { width:100%; height:150px; object-fit:cover; display:block; }
+.food-chip .fc-body { padding:16px 16px 20px; border-top:3px solid var(--susuki); }
+.food-chip .fh { font-family:'Shippori Mincho',serif; font-size:15px; margin:0 0 5px; color:var(--ink); }
 .food-chip .fd { font-size:12px; color:var(--muted); line-height:1.75; }
 
 /* CTA (reuse season-cta look) */
@@ -201,7 +203,6 @@
   <div class="course-block">
     <div class="course-vid">
       <video autoplay muted loop playsinline poster="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/Lake_Yogo01s3200.jpg/1280px-Lake_Yogo01s3200.jpg"><source src="videos/jny1_hakko.mp4" type="video/mp4"></video>
-      <span class="cv-tag" data-ja>体験イメージ</span><span class="cv-tag" data-en>Image</span>
       <div class="cv-ttl">
         <div class="cv-no">COURSE 01 ・ 長浜 浜町</div>
         <div class="cv-h"><span data-ja>発酵に満ちる湖北の夜</span><span data-en>A Northern Night of Fermentation</span></div>
@@ -233,7 +234,6 @@
   <div class="course-block">
     <div class="course-vid">
       <video autoplay muted loop playsinline poster="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8a/Hikone_castle07s3200.jpg/1280px-Hikone_castle07s3200.jpg"><source src="videos/jny2_hikone.mp4" type="video/mp4"></video>
-      <span class="cv-tag" data-ja>体験イメージ</span><span class="cv-tag" data-en>Image</span>
       <div class="cv-ttl">
         <div class="cv-no">COURSE 02 ・ 彦根 本町</div>
         <div class="cv-h"><span data-ja>城下町の記念日フレンチ</span><span data-en>An Anniversary in the Castle Town</span></div>
@@ -265,7 +265,6 @@
   <div class="course-block">
     <div class="course-vid">
       <video autoplay muted loop playsinline poster="https://upload.wikimedia.org/wikipedia/commons/thumb/1/19/Omihachiman_Canal_March_2016.jpg/1280px-Omihachiman_Canal_March_2016.jpg"><source src="videos/jny3_omi.mp4" type="video/mp4"></video>
-      <span class="cv-tag" data-ja>体験イメージ</span><span class="cv-tag" data-en>Image</span>
       <div class="cv-ttl">
         <div class="cv-no">COURSE 03 ・ 近江八幡 為心町／鍵之手町</div>
         <div class="cv-h"><span data-ja>水郷めぐりと近江牛の夜</span><span data-en>Canals and an Omi Beef Evening</span></div>
@@ -297,7 +296,6 @@
   <div class="course-block">
     <div class="course-vid">
       <video autoplay muted loop playsinline poster="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8b/211021_Kurokabe_Square_Nagahama_Shiga_prefecture_Japan01s3.jpg/1280px-211021_Kurokabe_Square_Nagahama_Shiga_prefecture_Japan01s3.jpg"><source src="videos/jny4_tour.mp4" type="video/mp4"></video>
-      <span class="cv-tag" data-ja>体験イメージ</span><span class="cv-tag" data-en>Image</span>
       <div class="cv-ttl">
         <div class="cv-no">COURSE 04 ・ グランドツアー</div>
         <div class="cv-h"><span data-ja>湖国を泊まり歩く美食の3日間</span><span data-en>Three Days Dining Across the Lake Country</span></div>
@@ -328,10 +326,10 @@
       <span data-en>Four Tastes of Shiga</span>
     </h2>
     <div class="food-strip">
-      <div class="food-chip"><div class="fi">🍶</div><div class="fh"><span data-ja>発酵・ジビエ</span><span data-en>Fermentation</span></div><div class="fd"><span data-ja>徳山鮓 ― 鮒ずし・熊鍋</span><span data-en>Tokuyama-zushi</span></div></div>
-      <div class="food-chip"><div class="fi">🥩</div><div class="fh"><span data-ja>近江牛</span><span data-en>Omi Beef</span></div><div class="fd"><span data-ja>ティファニー／橘菖 ― 鉄板・すき焼き</span><span data-en>Tiffany / Kissho</span></div></div>
-      <div class="food-chip"><div class="fi">🍷</div><div class="fh"><span data-ja>近江フレンチ</span><span data-en>Omi French</span></div><div class="fd"><span data-ja>La Cuisine Enju ― 記念日に</span><span data-en>La Cuisine Enju</span></div></div>
-      <div class="food-chip"><div class="fi">🍵</div><div class="fh"><span data-ja>本格懐石</span><span data-en>Kaiseki</span></div><div class="fd"><span data-ja>招福樓 ― ハレの日のもてなし</span><span data-en>Shofukuro</span></div></div>
+      <div class="food-chip"><img class="fimg" src="images/food_hakko.png" alt="発酵・ジビエ"><div class="fc-body"><div class="fh"><span data-ja>発酵・ジビエ</span><span data-en>Fermentation</span></div><div class="fd"><span data-ja>徳山鮓 ― 鮒ずし・熊鍋</span><span data-en>Tokuyama-zushi</span></div></div></div>
+      <div class="food-chip"><img class="fimg" src="images/food_wagyu.png" alt="近江牛"><div class="fc-body"><div class="fh"><span data-ja>近江牛</span><span data-en>Omi Beef</span></div><div class="fd"><span data-ja>ティファニー／橘菖 ― 鉄板・すき焼き</span><span data-en>Tiffany / Kissho</span></div></div></div>
+      <div class="food-chip"><img class="fimg" src="images/food_french.png" alt="近江フレンチ"><div class="fc-body"><div class="fh"><span data-ja>近江フレンチ</span><span data-en>Omi French</span></div><div class="fd"><span data-ja>La Cuisine Enju ― 記念日に</span><span data-en>La Cuisine Enju</span></div></div></div>
+      <div class="food-chip"><img class="fimg" src="images/food_kaiseki.png" alt="本格懐石"><div class="fc-body"><div class="fh"><span data-ja>本格懐石</span><span data-en>Kaiseki</span></div><div class="fd"><span data-ja>招福樓 ― ハレの日のもてなし</span><span data-en>Shofukuro</span></div></div></div>
     </div>
   </div>
 </section>

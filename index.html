@@ -97,12 +97,12 @@
     <div class="section-label" data-ja>お部屋・物件</div>
     <div class="section-label" data-en>Our Properties</div>
     <h2 class="section-title" style="color:#fff">
-      <span data-ja>三つの古民家。<br>それぞれの物語。</span>
-      <span data-en>Three houses.<br>Three stories.</span>
+      <span data-ja>四つの古民家。<br>それぞれの物語。</span>
+      <span data-en>Four houses.<br>Four stories.</span>
     </h2>
     <p class="section-body">
-      <span data-ja>近江八幡・長浜の歴史地区に佇む、再生された古民家の宿。料金は1泊あたりの棟貸し価格です。</span>
-      <span data-en>Carefully restored machiya townhouses in the historic districts of Omihachiman and Nagahama. Prices shown are per-house, per-night.</span>
+      <span data-ja>近江八幡・長浜・彦根の歴史地区に佇む、再生された古民家の宿。料金は1泊あたりの棟貸し価格です。</span>
+      <span data-en>Carefully restored machiya townhouses in the historic districts of Omihachiman, Nagahama and Hikone. Prices shown are per-house, per-night.</span>
     </p>
     <div class="rooms-grid">
 
@@ -173,6 +173,31 @@
           <div class="room-price">¥<span id="price-val-2">22,000</span><span data-ja>〜 / 泊（棟）</span><span data-en>〜 / night (whole house)</span></div>
           <div class="room-features">
             <span class="room-feature" data-ja>最大<span id="cap-val-ja-2">10</span>名</span><span class="room-feature" data-en>Up to <span id="cap-val-en-2">10</span> guests</span>
+            <span class="room-feature" data-ja>朝食付</span><span class="room-feature" data-en>Breakfast incl.</span>
+            <span class="room-feature" data-ja>Wi-Fi</span><span class="room-feature" data-en>Wi-Fi</span>
+          </div>
+          <div class="select-badge" data-ja>この宿を選ぶ</div>
+          <div class="select-badge" data-en>Select</div>
+        </div>
+      </div>
+
+      <!-- Room 4 -->
+      <div class="room-card fade-in" id="card-3" onclick="selectRoom(3)">
+        <div class="room-img" style="background-image:url('https://upload.wikimedia.org/wikipedia/commons/thumb/8/8a/Hikone_castle07s3200.jpg/1280px-Hikone_castle07s3200.jpg')"><div class="room-img-char">彦</div></div>
+        <div class="room-info">
+          <div class="room-location" data-ja>彦根市</div>
+          <div class="room-location" data-en>Hikone</div>
+          <div class="room-name" data-ja>本町</div>
+          <div class="room-name" data-en>Hikone Honmachi</div>
+          <div class="room-name-sub" data-ja>彦根城下・夢京橋キャッスルロード徒歩圏内</div>
+          <div class="room-name-sub" data-en>Steps from Hikone Castle & Yumekyobashi Castle Road</div>
+          <p class="room-desc">
+            <span data-ja>国宝・彦根城の城下に佇む一棟。江戸情緒を今に残す夢京橋キャッスルロードや四番町スクエアへ徒歩圏内で、城下町散策の拠点に。</span>
+            <span data-en>A house in the castle town of Hikone, home to the National Treasure Hikone Castle. Walk to the Edo-era streetscapes of Yumekyobashi Castle Road and Yonbancho Square.</span>
+          </p>
+          <div class="room-price">¥<span id="price-val-3">50,000</span><span data-ja>〜 / 泊（棟）</span><span data-en>〜 / night (whole house)</span></div>
+          <div class="room-features">
+            <span class="room-feature" data-ja>最大<span id="cap-val-ja-3">6</span>名</span><span class="room-feature" data-en>Up to <span id="cap-val-en-3">6</span> guests</span>
             <span class="room-feature" data-ja>朝食付</span><span class="room-feature" data-en>Breakfast incl.</span>
             <span class="room-feature" data-ja>Wi-Fi</span><span class="room-feature" data-en>Wi-Fi</span>
           </div>
@@ -441,12 +466,12 @@
 <script>
 // ===== SELECT OPTIONS =====
 const roomFullNames = {
-  ja: ['近江八幡・鍵之手町', '近江八幡・為心町', '長浜・元浜町'],
-  en: ['Omihachiman · Kaginote-machi', 'Omihachiman · Tameshin-cho', 'Nagahama · Motohama-cho'],
+  ja: ['近江八幡・鍵之手町', '近江八幡・為心町', '長浜・元浜町', '彦根・本町'],
+  en: ['Omihachiman · Kaginote-machi', 'Omihachiman · Tameshin-cho', 'Nagahama · Motohama-cho', 'Hikone · Honmachi'],
 };
 function selectOptsFor(lang) {
   const opts = [{ v: '', label: lang === 'ja' ? '— 物件を選択してください —' : '— Select a property —', disabled: true }];
-  ['0', '1', '2'].forEach(v => {
+  ['0', '1', '2', '3'].forEach(v => {
     const p = pricingData[v] || DEFAULT_PRICING[v];
     const base = (p?.base ?? 0).toLocaleString();
     const max = p?.maxGuests ?? 10;
@@ -492,8 +517,8 @@ function updateArrivalTimeLabels(lang) {
 
 // ===== ROOM SELECTION =====
 let selectedRoom = null;
-const roomNames = ['鍵之手町', '為心町', '元浜町'];
-const roomNamesEn = ['Kaginote-machi', 'Tameshin-cho', 'Motohama-cho'];
+const roomNames = ['鍵之手町', '為心町', '元浜町', '本町'];
+const roomNamesEn = ['Kaginote-machi', 'Tameshin-cho', 'Motohama-cho', 'Hikone Honmachi'];
 
 function selectRoom(idx) {
   selectedRoom = idx;
@@ -530,7 +555,7 @@ let checkOut = null;
 let selectingCheckout = false;
 
 // Booked dates per room, loaded from server (Netlify Function + Blobs)
-let bookedByRoom = { '0': new Set(), '1': new Set(), '2': new Set() };
+let bookedByRoom = { '0': new Set(), '1': new Set(), '2': new Set(), '3': new Set() };
 let bookedDates = new Set(); // booked dates for the currently selected room
 
 // Pricing per room, loaded from server (Netlify Function + Blobs)
@@ -538,6 +563,7 @@ const DEFAULT_PRICING = {
   '0': { base: 18000, overrides: {}, minGuests: 2, maxGuests: 6, extraGuestFee: 2000 },
   '1': { base: 20000, overrides: {}, minGuests: 2, maxGuests: 8, extraGuestFee: 2000 },
   '2': { base: 22000, overrides: {}, minGuests: 2, maxGuests: 10, extraGuestFee: 2000 },
+  '3': { base: 50000, overrides: {}, minGuests: 2, maxGuests: 6, extraGuestFee: 2000 },
 };
 let pricingData = DEFAULT_PRICING;
 
@@ -571,7 +597,7 @@ async function loadPricing() {
 
 function applyPricingToUI() {
   const lang = document.body.classList.contains('lang-ja') ? 'ja' : 'en';
-  ['0', '1', '2'].forEach(v => {
+  ['0', '1', '2', '3'].forEach(v => {
     const p = pricingData[v] || DEFAULT_PRICING[v];
     const priceEl = document.getElementById('price-val-' + v);
     const capJaEl = document.getElementById('cap-val-ja-' + v);

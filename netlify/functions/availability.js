@@ -5,7 +5,7 @@ export default async () => {
   const bookings = (await store.get('bookings.json', { type: 'json' })) || [];
   const blocked = (await store.get('blocked.json', { type: 'json' })) || {};
 
-  const result = { '0': [], '1': [], '2': [] };
+  const result = { '0': [], '1': [], '2': [], '3': [] };
 
   for (const b of bookings) {
     if (b.status === 'cancelled') continue;

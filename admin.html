@@ -308,6 +308,7 @@
           <option value="0">近江八幡・為心町</option>
           <option value="1">近江八幡・鍵之手町</option>
           <option value="2">長浜・元浜町</option>
+          <option value="3">彦根・本町</option>
         </select>
         <select id="filter-status" onchange="renderBookings()"
           style="padding:6px 10px;border:1px solid var(--border);border-radius:4px;font-size:13px">
@@ -674,6 +675,7 @@ const roomLabels = {
   '0': '近江八幡・鍵之手町',
   '1': '近江八幡・為心町',
   '2': '長浜・元浜町',
+  '3': '彦根・本町',
 };
 
 let adminKey = '';
@@ -686,7 +688,7 @@ async function tryLogin(key) {
   const res = await fetch('/.netlify/functions/admin', { headers: { 'x-admin-key': key } });
   if (res.ok) {
     adminKey = key;
-    sessionStorage.setItem('shukuba-admin-key', key);
+    localStorage.setItem('shukuba-admin-key', key);
     document.getElementById('login-screen').style.display = 'none';
     document.getElementById('app').style.display = 'block';
     state = await res.json();
@@ -708,6 +710,7 @@ async function login(e) {
 
 function logout() {
   adminKey = '';
+  localStorage.removeItem('shukuba-admin-key');
   sessionStorage.removeItem('shukuba-admin-key');
   state = { bookings: [], pricing: {}, pricingLive: {}, blocked: {}, payment: DEFAULT_PAYMENT };
   document.getElementById('login-key').value = '';
@@ -717,10 +720,11 @@ function logout() {
 }
 
 (async function restoreSession() {
-  const saved = sessionStorage.getItem('shukuba-admin-key');
+  const saved = localStorage.getItem('shukuba-admin-key') || sessionStorage.getItem('shukuba-admin-key');
   if (saved) {
     const ok = await tryLogin(saved);
     if (!ok) {
+      localStorage.removeItem('shukuba-admin-key');
       sessionStorage.removeItem('shukuba-admin-key');
       document.getElementById('login-screen').style.display = 'block';
     }

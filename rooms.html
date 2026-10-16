@@ -323,11 +323,11 @@
 
 <!-- Rooms header -->
 <section class="fade-in" style="max-width:1100px">
-  <div class="section-label" data-ja>三つの古民家</div>
-  <div class="section-label" data-en>Three Houses</div>
+  <div class="section-label" data-ja>四つの古民家</div>
+  <div class="section-label" data-en>Four Houses</div>
   <h2 class="section-title">
-    <span data-ja>それぞれの物語を持つ、三棟。</span>
-    <span data-en>Three houses, three stories.</span>
+    <span data-ja>それぞれの物語を持つ、四棟。</span>
+    <span data-en>Four houses, four stories.</span>
   </h2>
 </section>
 
@@ -353,6 +353,13 @@
     <span class="room-tab-name" data-en>Motohama-cho</span>
     <span class="room-tab-loc" data-ja>長浜市</span>
     <span class="room-tab-loc" data-en>Nagahama</span>
+  </button>
+  <button class="room-tab" role="tab" aria-selected="false" onclick="switchRoom('hikone',this)">
+    <span class="room-tab-char">彦</span>
+    <span class="room-tab-name" data-ja>本町</span>
+    <span class="room-tab-name" data-en>Hikone Honmachi</span>
+    <span class="room-tab-loc" data-ja>彦根市</span>
+    <span class="room-tab-loc" data-en>Hikone</span>
   </button>
 </div>
 
@@ -636,6 +643,51 @@
   </div>
 </div>
 </div><!-- /panel-nagahama -->
+
+<!-- ===== ROOM 4: 本町（彦根） ===== -->
+<div class="room-panel" id="panel-hikone">
+<section class="fade-in area-card" style="max-width:1100px">
+  <div>
+    <div class="room-img-char" style="background:var(--susuki);border:none;margin-bottom:16px">彦</div>
+    <div class="room-location" style="color:var(--susuki)" data-ja>彦根市</div>
+    <div class="room-location" style="color:var(--susuki)" data-en>Hikone</div>
+    <h3 class="section-title" style="font-size:28px;margin-bottom:12px">
+      <span data-ja>本町</span>
+      <span data-en>Hikone Honmachi</span>
+    </h3>
+    <p class="section-body">
+      <span data-ja>国宝・彦根城の城下に佇む一棟貸しの古民家。江戸情緒を今に残す夢京橋キャッスルロードや四番町スクエアへ徒歩圏内で、城下町散策の拠点として最適です。彦根の歴史と文化を、ゆったりと味わえます。</span>
+      <span data-en>A whole-house stay in the castle town of Hikone, home to the National Treasure Hikone Castle. Within walking distance of the Edo-era streetscapes of Yumekyobashi Castle Road and Yonbancho Square — an ideal base for exploring the historic district.</span>
+    </p>
+    <div class="room-features" style="margin-top:24px">
+      <span class="room-feature" style="color:var(--muted);border-color:var(--border)" data-ja>最大6名</span><span class="room-feature" style="color:var(--muted);border-color:var(--border)" data-en>Up to 6 guests</span>
+      <span class="room-feature" style="color:var(--muted);border-color:var(--border)" data-ja>朝食付</span><span class="room-feature" style="color:var(--muted);border-color:var(--border)" data-en>Breakfast incl.</span>
+      <span class="room-feature" style="color:var(--muted);border-color:var(--border)" data-ja>Wi-Fi</span><span class="room-feature" style="color:var(--muted);border-color:var(--border)" data-en>Wi-Fi</span>
+    </div>
+    <div class="room-price" style="color:var(--susuki);margin-top:20px">¥50,000<span style="color:var(--muted)" data-ja>〜 / 泊（棟）</span><span style="color:var(--muted)" data-en>〜 / night (whole house)</span></div>
+    <a href="index.html#booking" class="hero-cta" style="margin-top:24px">
+      <span data-ja>この棟を予約する</span>
+      <span data-en>Reserve This House</span>
+    </a>
+  </div>
+
+  <div class="gallery-grid cols-2" style="margin-top:0">
+    <div class="gallery-item wide" style="background-image:url('https://upload.wikimedia.org/wikipedia/commons/thumb/8/8a/Hikone_castle07s3200.jpg/1280px-Hikone_castle07s3200.jpg');cursor:zoom-in"
+         onclick="openLb('https://upload.wikimedia.org/wikipedia/commons/thumb/8/8a/Hikone_castle07s3200.jpg/1280px-Hikone_castle07s3200.jpg','hikone-castle')">
+      <div class="gallery-cap" data-ja>国宝・彦根城</div>
+      <div class="gallery-cap" data-en>Hikone Castle (National Treasure)</div>
+    </div>
+  </div>
+</section>
+
+<!-- 本町（彦根） フォトギャラリー（準備中） -->
+<div class="photo-gallery-section fade-in">
+  <div class="section-label" data-ja>現況写真 ／ 本町</div>
+  <div class="section-label" data-en>Property Photos — Hikone Honmachi</div>
+  <div class="room-note" data-ja>※ 物件の現況写真・間取りは準備中です。公開までしばらくお待ちください。</div>
+  <div class="room-note" data-en>* Property photos and floor plan are being prepared. Please check back soon.</div>
+</div>
+</div><!-- /panel-hikone -->
 
 <!-- Footer -->
 <footer>

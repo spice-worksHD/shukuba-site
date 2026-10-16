@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>食と宿のコース ― 滋賀の名店をあなたのダイニングに | SHUKUBA</title>
+<meta name="description" content="厨房を持たない古民家宿SHUKUBAだから、滋賀の名店すべてがあなたのダイニングに。発酵・近江牛・フレンチ・懐石——宿を拠点に、食で選ぶ一泊二日のコースをご提案します。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="style.css">
+<style>
+/* ===== CUISINE PAGE ===== */
+.cuisine-intro { text-align: center; }
+.cuisine-intro .section-body { margin: 0 auto; }
+.cross-link {
+  display: inline-flex; align-items: center; gap: 8px; margin-top: 30px;
+  font-family: 'Shippori Mincho', serif; font-size: 13px; letter-spacing: 2px;
+  color: var(--susuki); text-decoration: none; border: 1px solid var(--border);
+  background: #fff; padding: 11px 22px; border-radius: 2px; transition: .25s;
+}
+.cross-link:hover { border-color: var(--susuki); background: var(--paper2); }
+
+/* core line */
+.c-core { max-width: 820px; margin: 36px auto 0; background: var(--dark); color: #F4EEE2;
+  padding: 40px 44px; border-radius: 2px; text-align: left; }
+.c-core p { font-family: 'Shippori Mincho', serif; font-size: 19px; line-height: 1.95; }
+.c-core em { font-style: normal; color: var(--susuki); }
+
+/* ===== MAP ===== */
+.map-section { max-width: 1100px; margin: 0 auto; }
+.map-wrap { background: #fff; border: 1px solid var(--border); padding: 16px; }
+#map { height: 500px; width: 100%; z-index: 0; }
+@media(max-width:768px){ #map{ height: 400px; } }
+.leaflet-container { font-family: 'Zen Kaku Gothic New', sans-serif; }
+.pin { display:block; }
+.pin-inn { width:19px; height:19px; background:var(--susuki); border:2px solid #fff; transform:rotate(45deg); box-shadow:0 2px 6px rgba(0,0,0,.35); }
+.pin-five { width:18px; height:18px; border-radius:50%; background:#5a6e58; border:2px solid #fff; box-shadow:0 2px 6px rgba(0,0,0,.35); }
+.pin-four { width:16px; height:16px; border-radius:50%; background:#fff; border:3px solid #5a6e58; box-shadow:0 2px 6px rgba(0,0,0,.3); }
+.pop { font-family:'Zen Kaku Gothic New',sans-serif; min-width:178px; }
+.pop .pt { font-family:'Shippori Mincho',serif; font-weight:700; font-size:15px; color:var(--ink); margin-bottom:2px; }
+.pop .pt .st { color:var(--susuki); font-size:11px; letter-spacing:1px; margin-left:4px; }
+.pop .pg { font-size:12px; color:var(--muted); margin-bottom:8px; }
+.pop a.gmap { display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:700; color:#fff; background:#5a6e58; padding:6px 12px; border-radius:2px; text-decoration:none; }
+.map-legend { display:flex; gap:22px; flex-wrap:wrap; margin-top:14px; font-size:12.5px; color:var(--muted); }
+.map-legend span { display:inline-flex; align-items:center; gap:7px; }
+.lg-inn { width:13px; height:13px; background:var(--susuki); transform:rotate(45deg); display:inline-block; }
+.lg-r5 { width:12px; height:12px; border-radius:50%; background:#5a6e58; display:inline-block; }
+.lg-r4 { width:12px; height:12px; border-radius:50%; background:#fff; border:2px solid #5a6e58; display:inline-block; }
+.gmap-chips { display:flex; flex-wrap:wrap; gap:9px; margin-top:16px; }
+.gmap-chips a { font-size:12.5px; letter-spacing:1px; color:var(--ink); text-decoration:none; border:1px solid var(--border); background:var(--paper); border-radius:2px; padding:7px 15px; transition:.2s; }
+.gmap-chips a:hover { border-color:var(--susuki); color:var(--susuki); }
+.map-note { font-size:12px; color:var(--muted); max-width:1100px; margin:16px auto 0; line-height:1.9; }
+
+/* ===== COURSE (per pattern) ===== */
+.course { max-width:1100px; margin:0 auto; }
+.course-block { background:#fff; border:1px solid var(--border); margin-bottom:40px; overflow:hidden; }
+.course-vid { position:relative; height:300px; overflow:hidden; background:var(--dark); }
+@media(max-width:768px){ .course-vid{ height:210px; } }
+.course-vid video { width:100%; height:100%; object-fit:cover; display:block; transition:transform 7s linear; }
+.course-block:hover .course-vid video { transform:scale(1.05); }
+.course-vid::after { content:""; position:absolute; inset:0; background:linear-gradient(0deg, rgba(33,26,20,.72), rgba(33,26,20,.05) 55%, rgba(33,26,20,.25)); z-index:1; pointer-events:none; }
+.course-vid .cv-tag { position:absolute; right:16px; top:16px; z-index:2; font-size:10px; letter-spacing:2px; color:#F4EEE2; background:rgba(33,26,20,.6); border:1px solid rgba(244,238,226,.4); padding:5px 12px; border-radius:2px; }
+.course-vid .cv-ttl { position:absolute; left:26px; bottom:22px; z-index:2; color:#F4EEE2; }
+.course-vid .cv-no { font-family:'Shippori Mincho',serif; font-size:13px; letter-spacing:4px; color:var(--susuki); }
+.course-vid .cv-h { font-family:'Shippori Mincho',serif; font-size:clamp(22px,3.4vw,30px); font-weight:500; letter-spacing:2px; line-height:1.4; margin-top:4px; text-shadow:0 2px 16px rgba(0,0,0,.5); }
+.course-vid .cv-s { font-size:12px; letter-spacing:2px; margin-top:7px; opacity:.9; }
+.course-body { padding:34px 36px 36px; }
+@media(max-width:768px){ .course-body{ padding:26px 22px; } }
+.course-lead { font-size:14px; line-height:2; color:var(--muted); max-width:780px; margin-bottom:6px; }
+
+/* shops for this course */
+.shop-list { display:flex; flex-wrap:wrap; gap:10px; margin:22px 0 10px; }
+.shop { display:inline-flex; align-items:center; gap:9px; border:1px solid var(--border); background:var(--paper); border-radius:2px; padding:9px 14px; }
+.shop .sn { font-weight:700; font-size:13.5px; color:var(--ink); }
+.shop .sn .st { color:var(--susuki); font-size:11px; margin-left:5px; letter-spacing:1px; }
+.shop .sd { font-size:11.5px; color:var(--muted); }
+.shop a.sg { font-size:11px; color:#5a6e58; text-decoration:none; font-weight:700; white-space:nowrap; border-left:1px solid var(--border); padding-left:9px; }
+
+/* itinerary timeline */
+.c-itin-head { display:flex; align-items:center; gap:14px; margin:30px 0 4px; }
+.c-itin-badge { font-family:'Shippori Mincho',serif; font-size:12px; letter-spacing:3px; color:#fff; background:var(--susuki); padding:5px 14px; border-radius:2px; }
+.c-itin-label { font-size:11px; letter-spacing:4px; color:var(--muted); text-transform:uppercase; }
+.c-timeline { list-style:none; position:relative; margin-top:22px; }
+.c-timeline::before { content:''; position:absolute; left:7px; top:6px; bottom:6px; width:1px; background:var(--border); }
+.c-stop { position:relative; padding:0 0 22px 34px; }
+.c-stop:last-child { padding-bottom:0; }
+.c-stop::before { content:''; position:absolute; left:1px; top:4px; width:13px; height:13px; border-radius:50%; background:#fff; border:3px solid var(--susuki); }
+.c-stop-time { font-size:12px; letter-spacing:1px; font-weight:700; color:var(--muted); }
+.c-stop-title { font-size:15px; font-weight:600; margin:3px 0 5px; }
+.c-stop-desc { font-size:13px; line-height:1.85; color:var(--muted); }
+.c-stop-desc b { color:var(--susuki); font-weight:700; }
+
+/* grand tour days */
+.gt-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:24px; }
+@media(max-width:768px){ .gt-grid{ grid-template-columns:1fr; } }
+.gt-day { background:var(--paper); border:1px solid var(--border); border-top:3px solid var(--susuki); padding:22px 20px; }
+.gt-day .gd-n { font-family:'Shippori Mincho',serif; font-size:12px; letter-spacing:3px; color:var(--susuki); }
+.gt-day .gd-h { font-size:15px; font-weight:700; margin:8px 0 7px; }
+.gt-day .gd-d { font-size:12.5px; line-height:1.85; color:var(--muted); }
+
+/* food tags */
+.food-strip { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; max-width:1100px; margin:0 auto; }
+@media(max-width:768px){ .food-strip{ grid-template-columns:1fr 1fr; } }
+.food-chip { background:#fff; border:1px solid var(--border); border-top:3px solid var(--susuki); padding:20px 18px; text-align:center; }
+.food-chip .fi { font-size:26px; }
+.food-chip .fh { font-family:'Shippori Mincho',serif; font-size:15px; margin:8px 0 5px; color:var(--ink); }
+.food-chip .fd { font-size:12px; color:var(--muted); line-height:1.75; }
+
+/* CTA (reuse season-cta look) */
+.cuisine-cta { text-align:center; padding:96px 40px; background:var(--dark); color:#F4EEE2; max-width:100%; }
+.cuisine-cta .section-label { color:var(--susuki); }
+.cuisine-cta h2 { font-family:'Shippori Mincho',serif; font-size:clamp(26px,4vw,40px); font-weight:500; letter-spacing:2px; line-height:1.5; margin-bottom:24px; }
+.cuisine-cta p { font-size:15px; line-height:2; color:rgba(244,238,226,0.6); max-width:620px; margin:0 auto 36px; }
+.cuisine-cta .hero-cta { display:inline-block; }
+</style>
+</head>
+<body class="lang-ja">
+
+<!-- Lang Toggle -->
+<div id="lang-toggle">
+  <button class="lang-btn active" onclick="setLang('ja')">JP</button>
+  <button class="lang-btn" onclick="setLang('en')">EN</button>
+</div>
+
+<!-- Nav -->
+<nav id="nav" class="scrolled">
+  <a class="nav-logo" href="index.html">SHUKUBA</a>
+  <div class="nav-links">
+    <a href="index.html#concept"><span data-ja>コンセプト</span><span data-en>Concept</span></a>
+    <a href="rooms.html"><span data-ja>客室紹介</span><span data-en>Rooms</span></a>
+    <a href="area.html"><span data-ja>地域紹介</span><span data-en>The Area</span></a>
+    <a href="seasons.html"><span data-ja>四季の旅</span><span data-en>Seasons</span></a>
+    <a href="cuisine.html" style="color:#fff"><span data-ja>食と宿のコース</span><span data-en>Cuisine &amp; Stay</span></a>
+    <a href="index.html#booking"><span data-ja>ご予約</span><span data-en>Reserve</span></a>
+    <a href="contact.html"><span data-ja>お問い合わせ</span><span data-en>Contact</span></a>
+  </div>
+  <button class="nav-toggle" aria-label="メニュー" onclick="toggleNavMenu()"><span></span><span></span><span></span></button>
+</nav>
+
+<!-- Page Header -->
+<div class="page-header" style="background-image:linear-gradient(180deg, rgba(33,26,20,0.38) 0%, rgba(33,26,20,0.62) 100%), url('https://upload.wikimedia.org/wikipedia/commons/thumb/1/19/Omihachiman_Canal_March_2016.jpg/1280px-Omihachiman_Canal_March_2016.jpg')">
+  <div class="page-header-content">
+    <div class="hero-sub" data-ja>食と宿のコース</div>
+    <div class="hero-sub" data-en>Cuisine &amp; Stay</div>
+    <div class="hero-title">
+      <span data-ja>名店の夜を、<br>宿が連れていく。</span>
+      <span data-en>Great tables,<br>reached through your inn.</span>
+    </div>
+  </div>
+</div>
+
+<!-- Intro -->
+<section class="fade-in cuisine-intro">
+  <div class="section-label" data-ja>泊食分離 ／ 滋賀の名店</div>
+  <div class="section-label" data-en>Stay Here, Dine Out</div>
+  <h2 class="section-title">
+    <span data-ja>厨房を持たない宿だから、<br>滋賀の名店が、あなたのダイニング。</span>
+    <span data-en>An inn without a kitchen —<br>so all of Shiga becomes your dining room.</span>
+  </h2>
+  <p class="section-body">
+    <span data-ja>SHUKUBAは「泊まる」に専念し、「食べる」は湖国の名店に委ねます。予約の取りにくい店へ“泊まれば入れる”、交通の不便な名店へ“送迎付きで行ける”——宿が食の体験そのものを設計します。発酵・近江牛・フレンチ・懐石。その夜の気分で選ぶ、食を主役にした一泊二日のコースをご用意しました。</span>
+    <span data-en>SHUKUBA focuses on the stay and leaves the dining to Shiga's finest. Reach hard-to-book restaurants because you are staying; get to out-of-the-way masters with our transport. We design the whole food experience. Fermentation, Omi beef, French, kaiseki — choose a one-night, two-day course with the cuisine as its star.</span>
+  </p>
+  <a class="cross-link" href="seasons.html"><span data-ja>🍂 季節で選ぶなら「四季の旅」へ</span><span data-en>🍂 Prefer by season? See “Seasons”</span></a>
+  <div class="c-core">
+    <p>
+      <span data-ja>厨房がないことは、弱みではありません。<br><em>県下の名店すべてが、その宿の「ダイニング」になる</em>という、逆転の強みです。</span>
+      <span data-en>Having no kitchen is not a weakness.<br><em>It means every great restaurant in Shiga can be your inn’s dining room.</em></span>
+    </p>
+  </div>
+</section>
+
+<!-- Map -->
+<section class="fade-in band map-section" style="background:var(--paper2)">
+  <div class="section-label" data-ja>宿と名店の地図</div>
+  <div class="section-label" data-en>The Map</div>
+  <h2 class="section-title" style="margin-bottom:28px">
+    <span data-ja>宿と、夕食の名店。<br>その近さを、地図で。</span>
+    <span data-en>Your inn and the night’s table — see how close.</span>
+  </h2>
+  <div class="map-wrap">
+    <div id="map"></div>
+    <div class="map-legend">
+      <span><i class="lg-inn"></i><span data-ja>宿（4棟）</span><span data-en>Inns (4)</span></span>
+      <span><i class="lg-r5"></i><span data-ja>名店 ★★★★★</span><span data-en>Top ★★★★★</span></span>
+      <span><i class="lg-r4"></i><span data-ja>名店 ★★★★☆</span><span data-en>★★★★☆</span></span>
+    </div>
+    <div class="gmap-chips" id="gmap-chips"></div>
+  </div>
+  <p class="map-note">
+    <span data-ja>※ 地図は実座標ベース。各ピンの「Googleマップで開く」から、正確な位置・営業情報をご確認いただけます。所要時間・距離は目安です。</span>
+    <span data-en>※ Real-coordinate map. Tap “Open in Google Maps” on any pin for exact location and hours. Times and distances are approximate.</span>
+  </p>
+</section>
+
+<!-- ===== COURSE 01 ===== -->
+<section class="fade-in course">
+  <div class="course-block">
+    <div class="course-vid">
+      <video autoplay muted loop playsinline poster="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/Lake_Yogo01s3200.jpg/1280px-Lake_Yogo01s3200.jpg"><source src="videos/jny1_hakko.mp4" type="video/mp4"></video>
+      <span class="cv-tag" data-ja>体験イメージ</span><span class="cv-tag" data-en>Image</span>
+      <div class="cv-ttl">
+        <div class="cv-no">COURSE 01 ・ 長浜 浜町</div>
+        <div class="cv-h"><span data-ja>発酵と、湖北の夜</span><span data-en>Fermentation &amp; the Northern Night</span></div>
+        <div class="cv-s"><span data-ja>囲炉裏端で味わう、千年の食文化</span><span data-en>A thousand-year food culture by the hearth</span></div>
+      </div>
+    </div>
+    <div class="course-body">
+      <p class="course-lead">
+        <span data-ja>黒壁スクエアの町並みを歩き、夕暮れには宿の送迎で余呉湖へ。数ヶ月待ちの名店・徳山鮓で、鮒ずしや熊鍋（冬）といった“千年続く発酵の食文化”を体の芯から味わう夜。翌朝は宿で、滋賀の名水で淹れた一杯を。</span>
+        <span data-en>Stroll the Kurokabe townscape, then ride our shuttle to Lake Yogo at dusk. At Tokuyama-zushi — booked months ahead — taste a thousand-year fermentation culture, from funazushi to winter bear hot pot. Next morning, a cup brewed with Shiga’s famed spring water.</span>
+      </p>
+      <div class="shop-list">
+        <div class="shop"><span class="sn" data-ja>住茂登<span class="st">★★★★☆</span></span><span class="sn" data-en>Suinodo<span class="st">★★★★☆</span></span><span class="sd" data-ja>近江割烹・徒歩圏</span><span class="sd" data-en>Omi kappo · walk</span><a class="sg" href="https://www.google.com/maps/search/?api=1&query=%E4%BD%8F%E8%8C%82%E7%99%BB%20%E9%95%B7%E6%B5%9C" target="_blank" rel="noopener">📍地図</a></div>
+        <div class="shop"><span class="sn" data-ja>徳山鮓<span class="st">★★★★★</span></span><span class="sn" data-en>Tokuyama-zushi<span class="st">★★★★★</span></span><span class="sd" data-ja>発酵・車20分／送迎</span><span class="sd" data-en>Fermentation · 20min/shuttle</span><a class="sg" href="https://www.google.com/maps/search/?api=1&query=%E5%BE%B3%E5%B1%B1%E9%AE%93%20%E4%BD%99%E5%91%89" target="_blank" rel="noopener">📍地図</a></div>
+      </div>
+      <div class="c-itin-head"><span class="c-itin-badge"><span data-ja>1泊2日</span><span data-en>1N2D</span></span><span class="c-itin-label" data-ja>過ごし方</span><span class="c-itin-label" data-en>A Day</span></div>
+      <ul class="c-timeline">
+        <li class="c-stop"><div class="c-stop-time">15:00</div><div class="c-stop-title"><span data-ja>チェックイン → 黒壁スクエア散策</span><span data-en>Check in → Kurokabe Square</span></div><div class="c-stop-desc"><span data-ja>ガラス工房とレトロな町並み。千本格子の町家でひと息。</span><span data-en>Glass studios and a retro streetscape; rest in the lattice-fronted machiya.</span></div></li>
+        <li class="c-stop"><div class="c-stop-time">17:30</div><div class="c-stop-title"><span data-ja>宿の送迎で余呉湖へ</span><span data-en>Shuttle to Lake Yogo</span></div><div class="c-stop-desc"><span data-ja><b>交通の不便を宿が肩代わり。</b>夕暮れの湖そのものが、前菜になる。</span><span data-en><b>We handle the hard access.</b> The dusk lake itself becomes the first course.</span></div></li>
+        <li class="c-stop"><div class="c-stop-time">18:30</div><div class="c-stop-title"><span data-ja>徳山鮓で発酵フルコース</span><span data-en>Fermentation course at Tokuyama-zushi</span></div><div class="c-stop-desc"><span data-ja><b>泊まったから座れる、数ヶ月待ちの席。</b>鮒ずし・熊鍋・天然きのこ。</span><span data-en><b>A months-long wait seat, reached because you stay.</b> Funazushi, bear hot pot, wild mushrooms.</span></div></li>
+        <li class="c-stop"><div class="c-stop-time">翌 8:00</div><div class="c-stop-title"><span data-ja>宿の朝 ― 滋賀の名水で一杯</span><span data-en>Morning — brewed with spring water</span></div><div class="c-stop-desc"><span data-ja>昨夜の“発酵”に呼応して、朝は味噌汁とともに静かに。</span><span data-en>Echoing last night’s fermentation, a quiet morning with miso soup.</span></div></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ===== COURSE 02 ===== -->
+<section class="fade-in course">
+  <div class="course-block">
+    <div class="course-vid">
+      <video autoplay muted loop playsinline poster="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8a/Hikone_castle07s3200.jpg/1280px-Hikone_castle07s3200.jpg"><source src="videos/jny2_hikone.mp4" type="video/mp4"></video>
+      <span class="cv-tag" data-ja>体験イメージ</span><span class="cv-tag" data-en>Image</span>
+      <div class="cv-ttl">
+        <div class="cv-no">COURSE 02 ・ 彦根 本町</div>
+        <div class="cv-h"><span data-ja>城下町の、記念日フレンチ</span><span data-en>An Anniversary in the Castle Town</span></div>
+        <div class="cv-s"><span data-ja>国宝・彦根城を望む、特別な一皿</span><span data-en>A special plate by the National Treasure castle</span></div>
+      </div>
+    </div>
+    <div class="course-body">
+      <p class="course-lead">
+        <span data-ja>国宝・彦根城と堀端を散策し、城下の和菓子店で翌朝の一品を調達。夜は徒歩圏のLa Cuisine Enjuで、近江牛・湖魚をフレンチの技で。堀端を歩いた記憶が、一皿と結びつく記念日の夜です。気軽に楽しむなら、近江牛づくしの橘菖へ。</span>
+        <span data-en>Walk Hikone Castle and its moat, and pick up a treat for tomorrow at a castle-town confectioner. At nearby La Cuisine Enju, Omi beef and lake fish meet French technique — an anniversary where the walk and the plate become one. For a relaxed night, choose Omi-beef Kissho.</span>
+      </p>
+      <div class="shop-list">
+        <div class="shop"><span class="sn" data-ja>La Cuisine Enju<span class="st">★★★★☆</span></span><span class="sn" data-en>La Cuisine Enju<span class="st">★★★★☆</span></span><span class="sd" data-ja>フレンチ・徒歩圏</span><span class="sd" data-en>French · walk</span><a class="sg" href="https://www.google.com/maps/search/?api=1&query=La%20Cuisine%20Enju%20%E5%BD%A6%E6%A0%B9" target="_blank" rel="noopener">📍地図</a></div>
+        <div class="shop"><span class="sn" data-ja>近江ダイニング橘菖<span class="st">★★★★☆</span></span><span class="sn" data-en>Omi Dining Kissho<span class="st">★★★★☆</span></span><span class="sd" data-ja>近江牛・徒歩圏</span><span class="sd" data-en>Omi beef · walk</span><a class="sg" href="https://www.google.com/maps/search/?api=1&query=%E8%BF%91%E6%B1%9F%E3%83%80%E3%82%A4%E3%83%8B%E3%83%B3%E3%82%B0%E6%A9%98%E8%8F%96%20%E5%BD%A6%E6%A0%B9" target="_blank" rel="noopener">📍地図</a></div>
+      </div>
+      <div class="c-itin-head"><span class="c-itin-badge"><span data-ja>1泊2日</span><span data-en>1N2D</span></span><span class="c-itin-label" data-ja>過ごし方</span><span class="c-itin-label" data-en>A Day</span></div>
+      <ul class="c-timeline">
+        <li class="c-stop"><div class="c-stop-time">15:00</div><div class="c-stop-title"><span data-ja>彦根城・堀端を散策</span><span data-en>Hikone Castle &amp; moat</span></div><div class="c-stop-desc"><span data-ja>城下の和菓子店で、翌朝用のひと品を。</span><span data-en>Pick up a morning treat at a castle-town confectioner.</span></div></li>
+        <li class="c-stop"><div class="c-stop-time">18:30</div><div class="c-stop-title"><span data-ja>La Cuisine Enju で記念日ディナー</span><span data-en>Anniversary dinner at La Cuisine Enju</span></div><div class="c-stop-desc"><span data-ja><b>徒歩圏。</b>近江牛・湖魚をフレンチの文法で。堀端の記憶が一皿と結びつく。</span><span data-en><b>Within walking distance.</b> Omi beef and lake fish, in French grammar.</span></div></li>
+        <li class="c-stop"><div class="c-stop-time">21:00</div><div class="c-stop-title"><span data-ja>宿へ ― 間接照明の夜</span><span data-en>Back to the house</span></div><div class="c-stop-desc"><span data-ja>テレビのない部屋で、一日を静かに反芻。</span><span data-en>In a room without a TV, savour the day in quiet.</span></div></li>
+        <li class="c-stop"><div class="c-stop-time">翌 8:00</div><div class="c-stop-title"><span data-ja>城下の和菓子を添えた朝食</span><span data-en>Breakfast with yesterday’s sweet</span></div><div class="c-stop-desc"><span data-ja>昨日の街で買ったものが、今朝の食卓に。旅が自分の手でつながる。</span><span data-en>What you bought in town yesterday arrives on today’s table.</span></div></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ===== COURSE 03 ===== -->
+<section class="fade-in course">
+  <div class="course-block">
+    <div class="course-vid">
+      <video autoplay muted loop playsinline poster="https://upload.wikimedia.org/wikipedia/commons/thumb/1/19/Omihachiman_Canal_March_2016.jpg/1280px-Omihachiman_Canal_March_2016.jpg"><source src="videos/jny3_omi.mp4" type="video/mp4"></video>
+      <span class="cv-tag" data-ja>体験イメージ</span><span class="cv-tag" data-en>Image</span>
+      <div class="cv-ttl">
+        <div class="cv-no">COURSE 03 ・ 近江八幡 為心町／鍵之手町</div>
+        <div class="cv-h"><span data-ja>水郷と、近江商人の食卓</span><span data-en>Waterways &amp; the Merchants’ Table</span></div>
+        <div class="cv-s"><span data-ja>八幡堀の舟遊びから、近江牛の鉄板へ</span><span data-en>From a canal boat to the teppan</span></div>
+      </div>
+    </div>
+    <div class="course-body">
+      <p class="course-lead">
+        <span data-ja>映画ロケ地の八幡堀で舟遊び。歩くだけで物語が生まれる水辺の町を楽しんだら、夜はティファニーで近江牛の鉄板を。目の前で焼き上げるライブ感が、町歩きの締めくくりに。顔合わせや慶事には、車15分の名門・招福樓の懐石を宿が手配します。</span>
+        <span data-en>Take a boat along Hachiman-bori, a canal famous as a film location, then enjoy Omi beef on the teppan at Tiffany — a lively finish to a day on foot. For celebrations, we arrange kaiseki at the renowned Shofukuro, 15 minutes away.</span>
+      </p>
+      <div class="shop-list">
+        <div class="shop"><span class="sn" data-ja>ティファニー<span class="st">★★★★☆</span></span><span class="sn" data-en>Tiffany<span class="st">★★★★☆</span></span><span class="sd" data-ja>近江牛鉄板・近距離</span><span class="sd" data-en>Omi beef teppan</span><a class="sg" href="https://www.google.com/maps/search/?api=1&query=%E8%BF%91%E6%B1%9F%E7%89%9B%20%E3%83%86%E3%82%A3%E3%83%95%E3%82%A1%E3%83%8B%E3%83%BC%20%E8%BF%91%E6%B1%9F%E5%85%AB%E5%B9%A1" target="_blank" rel="noopener">📍地図</a></div>
+        <div class="shop"><span class="sn" data-ja>招福樓 本店<span class="st">★★★★★</span></span><span class="sn" data-en>Shofukuro<span class="st">★★★★★</span></span><span class="sd" data-ja>懐石・車15分／ハレの日</span><span class="sd" data-en>Kaiseki · 15min</span><a class="sg" href="https://www.google.com/maps/search/?api=1&query=%E6%8B%9B%E7%A6%8F%E6%A8%93%20%E5%85%AB%E6%97%A5%E5%B8%82" target="_blank" rel="noopener">📍地図</a></div>
+      </div>
+      <div class="c-itin-head"><span class="c-itin-badge"><span data-ja>1泊2日</span><span data-en>1N2D</span></span><span class="c-itin-label" data-ja>過ごし方</span><span class="c-itin-label" data-en>A Day</span></div>
+      <ul class="c-timeline">
+        <li class="c-stop"><div class="c-stop-time">14:00</div><div class="c-stop-title"><span data-ja>八幡堀・水郷めぐり（舟遊び）</span><span data-en>Hachiman-bori boat ride</span></div><div class="c-stop-desc"><span data-ja>白壁の蔵と柳並木の水辺。歩くだけで物語が生まれる町へ。</span><span data-en>White storehouses and willows along the water.</span></div></li>
+        <li class="c-stop"><div class="c-stop-time">18:00</div><div class="c-stop-title"><span data-ja>ティファニーで近江牛鉄板</span><span data-en>Omi beef teppan at Tiffany</span></div><div class="c-stop-desc"><span data-ja>目の前で焼き上げるライブ感。町歩きの締めくくりのごちそう。</span><span data-en>Seared before your eyes — a lively finish to the day.</span></div></li>
+        <li class="c-stop"><div class="c-stop-time">—</div><div class="c-stop-title"><span data-ja>【ハレの日】招福樓の懐石</span><span data-en>[Celebration] Kaiseki at Shofukuro</span></div><div class="c-stop-desc"><span data-ja><b>格を宿が手配。</b>慶事・顔合わせには、茶の湯のもてなしを（車15分）。</span><span data-en><b>We arrange the occasion.</b> Tea-ceremony hospitality for special days.</span></div></li>
+        <li class="c-stop"><div class="c-stop-time">翌 8:00</div><div class="c-stop-title"><span data-ja>近江商人の町家で朝食</span><span data-en>Breakfast in a merchant’s machiya</span></div><div class="c-stop-desc"><span data-ja>朱塗りの設え、九谷焼の器。暮らしそのものに泊まった実感。</span><span data-en>Lacquer and Kutani ware — you stayed inside the life itself.</span></div></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ===== COURSE 04 : GRAND TOUR ===== -->
+<section class="fade-in course">
+  <div class="course-block">
+    <div class="course-vid">
+      <video autoplay muted loop playsinline poster="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8b/211021_Kurokabe_Square_Nagahama_Shiga_prefecture_Japan01s3.jpg/1280px-211021_Kurokabe_Square_Nagahama_Shiga_prefecture_Japan01s3.jpg"><source src="videos/jny4_tour.mp4" type="video/mp4"></video>
+      <span class="cv-tag" data-ja>体験イメージ</span><span class="cv-tag" data-en>Image</span>
+      <div class="cv-ttl">
+        <div class="cv-no">COURSE 04 ・ グランドツアー</div>
+        <div class="cv-h"><span data-ja>湖国を泊まり歩く、美食の3日間</span><span data-en>Three Days Dining Across the Lake Country</span></div>
+        <div class="cv-s"><span data-ja>毎晩ちがう宿、毎晩ちがう名店</span><span data-en>A different inn and table each night</span></div>
+      </div>
+    </div>
+    <div class="course-body">
+      <p class="course-lead">
+        <span data-ja>近江八幡→彦根→長浜と、宿を渡り歩きながら、毎晩ちがう名店で食べる連泊プラン。宿のネットワークそのものが「湖国縦断・美食の旅」になります。1棟だけでは作れない、面展開ならではの体験です。</span>
+        <span data-en>Move inn to inn — Omihachiman, Hikone, Nagahama — dining at a different great restaurant each night. The network of houses itself becomes a culinary journey across the lake country; an experience only a cluster of inns can offer.</span>
+      </p>
+      <div class="gt-grid">
+        <div class="gt-day"><div class="gd-n">DAY 1</div><div class="gd-h"><span data-ja>近江八幡泊 → ティファニー</span><span data-en>Omihachiman → Tiffany</span></div><div class="gd-d"><span data-ja>水郷と商人の町から、近江牛の鉄板で旅が始まる。</span><span data-en>From the canal town, the journey opens with Omi beef.</span></div></div>
+        <div class="gt-day"><div class="gd-n">DAY 2</div><div class="gd-h"><span data-ja>彦根泊 → La Cuisine Enju</span><span data-en>Hikone → La Cuisine Enju</span></div><div class="gd-d"><span data-ja>城下町へ北上。宿を変え、食を変える記念日のフレンチ。</span><span data-en>North to the castle town; change inn, change cuisine.</span></div></div>
+        <div class="gt-day"><div class="gd-n">DAY 3</div><div class="gd-h"><span data-ja>長浜泊 → 徳山鮓</span><span data-en>Nagahama → Tokuyama-zushi</span></div><div class="gd-d"><span data-ja>最終夜は余呉の一軒宿で、発酵のクライマックス。</span><span data-en>A final night of fermentation at the lone Yogo inn.</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Food experience strip -->
+<section class="fade-in band" style="background:var(--paper2)">
+  <div style="max-width:1100px;margin:0 auto">
+    <div class="section-label" data-ja>四つの味の原体験</div>
+    <div class="section-label" data-en>Four Tastes</div>
+    <h2 class="section-title" style="margin-bottom:28px">
+      <span data-ja>どんな食体験が、できるのか。</span>
+      <span data-en>What you will taste.</span>
+    </h2>
+    <div class="food-strip">
+      <div class="food-chip"><div class="fi">🍶</div><div class="fh"><span data-ja>発酵・ジビエ</span><span data-en>Fermentation</span></div><div class="fd"><span data-ja>徳山鮓 ― 鮒ずし・熊鍋</span><span data-en>Tokuyama-zushi</span></div></div>
+      <div class="food-chip"><div class="fi">🥩</div><div class="fh"><span data-ja>近江牛</span><span data-en>Omi Beef</span></div><div class="fd"><span data-ja>ティファニー／橘菖 ― 鉄板・すき焼き</span><span data-en>Tiffany / Kissho</span></div></div>
+      <div class="food-chip"><div class="fi">🍷</div><div class="fh"><span data-ja>近江フレンチ</span><span data-en>Omi French</span></div><div class="fd"><span data-ja>La Cuisine Enju ― 記念日に</span><span data-en>La Cuisine Enju</span></div></div>
+      <div class="food-chip"><div class="fi">🍵</div><div class="fh"><span data-ja>本格懐石</span><span data-en>Kaiseki</span></div><div class="fd"><span data-ja>招福樓 ― ハレの日のもてなし</span><span data-en>Shofukuro</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cuisine-cta fade-in">
+  <div class="section-label" data-ja>ご予約</div>
+  <div class="section-label" data-en>Reserve</div>
+  <h2>
+    <span data-ja>食べたい店を決めたら、<br>あとは町家に帰るだけ。</span>
+    <span data-en>Choose the table you long for,<br>then simply come home to the machiya.</span>
+  </h2>
+  <p>
+    <span data-ja>名店の予約・送迎のご相談は、ご予約後にお気軽にどうぞ。近江八幡・彦根・長浜の4棟を拠点に、湖国の食の夜をお手伝いします。</span>
+    <span data-en>After booking, just ask us about restaurant reservations and transport. From our four houses in Omihachiman, Hikone and Nagahama, we help craft your evenings of Omi cuisine.</span>
+  </p>
+  <a class="hero-cta" href="index.html#booking"><span data-ja>空室を確認する</span><span data-en>Check Availability</span></a>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="footer-logo">SHUKUBA</div>
+  <div class="footer-sub" data-ja>古民家を、もう一度この街の誇りへ。</div>
+  <div class="footer-sub" data-en>Breathing new life into century-old machiya townhouses.</div>
+  <div class="footer-links">
+    <a href="index.html#concept"><span data-ja>コンセプト</span><span data-en>Concept</span></a>
+    <a href="rooms.html"><span data-ja>客室紹介</span><span data-en>Rooms</span></a>
+    <a href="area.html"><span data-ja>地域紹介</span><span data-en>The Area</span></a>
+    <a href="seasons.html"><span data-ja>四季の旅</span><span data-en>Seasons</span></a>
+    <a href="cuisine.html"><span data-ja>食と宿のコース</span><span data-en>Cuisine &amp; Stay</span></a>
+    <a href="index.html#booking"><span data-ja>ご予約</span><span data-en>Reserve</span></a>
+    <a href="contact.html"><span data-ja>お問い合わせ</span><span data-en>Contact</span></a>
+  </div>
+  <div class="footer-copy">
+    <span data-ja>© 2026 SPICEWORKS HD / SHUKUBA. 滋賀県古民家再生宿泊プロジェクト</span>
+    <span data-en>© 2026 SPICEWORKS HD / SHUKUBA. Machiya Revitalization Project, Shiga Prefecture</span>
+    <br><span style="opacity:.7;font-size:10px" data-ja>地図：実座標ベース（Esri地図タイル）＋Googleマップ検索リンク。体験イメージ動画はAI生成のイメージです。掲載店の住所・営業・予約可否は要確認。</span>
+    <span style="opacity:.7;font-size:10px" data-en>Map: real-coordinate (Esri tiles) + Google Maps search links. Experience videos are AI-generated images. Restaurant details are to be confirmed.</span>
+  </div>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+  integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="common.js"></script>
+<script>
+// ===== 宿と名店の地図 =====
+const SPOTS = [
+  {n:'長浜 浜町（宿）', lat:35.3818, lng:136.2690, t:'inn', g:'旅館業・通年', q:'長浜 黒壁スクエア'},
+  {n:'彦根 本町（宿）', lat:35.2745, lng:136.2548, t:'inn', g:'民泊', q:'彦根 夢京橋キャッスルロード'},
+  {n:'近江八幡 為心町（宿）', lat:35.1288, lng:136.0978, t:'inn', g:'民泊', q:'近江八幡 八幡堀'},
+  {n:'近江八幡 鍵之手町（宿）', lat:35.1279, lng:136.0966, t:'inn', g:'民泊', q:'近江八幡 新町通り'},
+  {n:'徳山鮓', lat:35.4986, lng:136.2040, t:'five', s:'★★★★★', g:'余呉・発酵／一軒宿', q:'徳山鮓 余呉'},
+  {n:'cisoqui', lat:35.3826, lng:136.2872, t:'four', s:'★★★★☆', g:'長浜・イノベーティブ', q:'cisoqui 長浜'},
+  {n:'住茂登', lat:35.3826, lng:136.2700, t:'four', s:'★★★★☆', g:'長浜・近江割烹', q:'住茂登 長浜'},
+  {n:'La Cuisine Enju', lat:35.2735, lng:136.2585, t:'four', s:'★★★★☆', g:'彦根・フレンチ', q:'La Cuisine Enju 彦根'},
+  {n:'近江ダイニング橘菖', lat:35.2750, lng:136.2555, t:'four', s:'★★★★☆', g:'彦根・近江牛', q:'近江ダイニング橘菖 彦根'},
+  {n:'ティファニー', lat:35.1360, lng:136.0985, t:'four', s:'★★★★☆', g:'近江八幡・近江牛鉄板', q:'近江牛 ティファニー 近江八幡'},
+  {n:'招福樓 本店', lat:35.1170, lng:136.2037, t:'five', s:'★★★★★', g:'東近江・八日市・懐石', q:'招福樓 八日市'},
+  {n:'比良山荘', lat:35.2558, lng:135.9118, t:'five', s:'★★★★★', g:'大津・葛川・山／ジビエ', q:'比良山荘 大津 葛川'},
+  {n:'かねよ', lat:34.9958, lng:135.8557, t:'four', s:'★★★★☆', g:'大津・鰻きんし丼', q:'かねよ 大津 大谷'},
+  {n:'炭火割烹 蔓ききょう', lat:35.0043, lng:135.8640, t:'four', s:'★★★★☆', g:'大津・炭火割烹', q:'炭火割烹 蔓ききょう 大津'},
+];
+const gmap = q => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
+
+(function initMap(){
+  if (typeof L === 'undefined') return;
+  const map = L.map('map', {scrollWheelZoom:false});
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+    maxZoom: 19, attribution: 'Tiles &copy; Esri'
+  }).addTo(map);
+  const markers = [];
+  SPOTS.forEach(sp => {
+    const cls = sp.t === 'inn' ? 'pin-inn' : (sp.t === 'five' ? 'pin-five' : 'pin-four');
+    const icon = L.divIcon({ className:'', html:'<div class="pin '+cls+'"></div>', iconSize:[20,20], iconAnchor:[10,10], popupAnchor:[0,-11] });
+    const stars = sp.s ? '<span class="st">'+sp.s+'</span>' : '';
+    const label = sp.t === 'inn' ? '◆ ' + sp.n : sp.n;
+    const html = '<div class="pop"><div class="pt">'+label+stars+'</div><div class="pg">'+sp.g+'</div><a class="gmap" href="'+gmap(sp.q)+'" target="_blank" rel="noopener">📍 Googleマップで開く</a></div>';
+    markers.push(L.marker([sp.lat, sp.lng], {icon}).addTo(map).bindPopup(html));
+  });
+  map.fitBounds(L.featureGroup(markers).getBounds().pad(0.12));
+  map.on('focus', () => map.scrollWheelZoom.enable());
+  map.on('blur', () => map.scrollWheelZoom.disable());
+  const chips = [
+    {t:'長浜エリア', q:'長浜 黒壁スクエア'},
+    {t:'彦根エリア', q:'彦根城 夢京橋キャッスルロード'},
+    {t:'近江八幡エリア', q:'近江八幡 八幡堀'},
+    {t:'徳山鮓（余呉）', q:'徳山鮓 余呉'},
+    {t:'招福樓（八日市）', q:'招福樓 八日市'},
+  ];
+  const box = document.getElementById('gmap-chips');
+  if (box) box.innerHTML = chips.map(c => '<a href="'+gmap(c.q)+'" target="_blank" rel="noopener">📍 '+c.t+'</a>').join('');
+})();
+</script>
+</body>
+</html>

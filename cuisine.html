@@ -104,17 +104,24 @@
 /* food tags */
 .food-strip { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; max-width:1100px; margin:0 auto; }
 @media(max-width:768px){ .food-strip{ grid-template-columns:1fr 1fr; } }
-.food-chip { background:#fff; border:1px solid var(--border); overflow:hidden; text-align:center; transition:box-shadow .35s ease, transform .35s ease; }
+.food-chip { display:block; text-decoration:none; color:inherit; cursor:pointer; background:#fff; border:1px solid var(--border); overflow:hidden; text-align:center; transition:box-shadow .35s ease, transform .35s ease; }
 .food-chip:hover { box-shadow:0 14px 30px rgba(33,26,20,.16); transform:translateY(-3px); }
-.food-chip .fimg { width:100%; height:150px; object-fit:cover; display:block; }
-.food-chip .fc-body { padding:16px 16px 20px; border-top:3px solid var(--susuki); }
-.food-chip .fh { font-family:'Shippori Mincho',serif; font-size:15px; margin:0 0 5px; color:var(--ink); }
-.food-chip .fd { font-size:12px; color:var(--muted); line-height:1.75; }
+.food-chip:active { transform:translateY(-1px) scale(.995); }
+.food-chip .fc-img { height:150px; overflow:hidden; }
+.food-chip .fimg { width:100%; height:100%; object-fit:cover; display:block; transition:transform 1s cubic-bezier(.2,.7,.2,1); }
+.food-chip:hover .fimg { transform:scale(1.08); }
+.food-chip .fc-body { padding:16px 16px 18px; border-top:3px solid var(--susuki); }
+.food-chip .fh { font-family:'Shippori Mincho',serif; font-size:15px; margin:0 0 4px; color:var(--ink); }
+.food-chip .fd { font-size:12px; color:var(--muted); line-height:1.7; }
+.food-chip .ftrivia { font-size:11px; color:var(--muted); line-height:1.75; margin-top:9px; padding-top:9px; border-top:1px dashed var(--border); }
+.food-chip .fmap { margin-top:11px; font-size:11px; letter-spacing:1px; font-weight:700; color:#5a6e58; transition:color .25s; }
+.food-chip:hover .fmap { color:var(--susuki); }
 
 /* CTA (reuse season-cta look) */
 .cuisine-cta { text-align:center; padding:96px 40px; background:var(--dark); color:#F4EEE2; max-width:100%; }
 .cuisine-cta .section-label { color:var(--susuki); }
-.cuisine-cta h2 { font-family:'Shippori Mincho',serif; font-size:clamp(26px,4vw,40px); font-weight:500; letter-spacing:2px; line-height:1.5; margin-bottom:24px; }
+.cuisine-cta h2 { font-family:'Shippori Mincho',serif; font-size:clamp(23px,4vw,40px); font-weight:500; letter-spacing:2px; line-height:1.55; margin-bottom:24px; word-break:keep-all; overflow-wrap:break-word; }
+@media(max-width:768px){ .cuisine-cta { padding:64px 22px; } .cuisine-cta h2 { font-size:21px; letter-spacing:.5px; } }
 .cuisine-cta p { font-size:15px; line-height:2; color:rgba(244,238,226,0.6); max-width:620px; margin:0 auto 36px; }
 .cuisine-cta .hero-cta { display:inline-block; }
 </style>
@@ -326,10 +333,10 @@
       <span data-en>Four Tastes of Shiga</span>
     </h2>
     <div class="food-strip">
-      <div class="food-chip"><img class="fimg" src="images/food_hakko.png" alt="発酵・ジビエ"><div class="fc-body"><div class="fh"><span data-ja>発酵・ジビエ</span><span data-en>Fermentation</span></div><div class="fd"><span data-ja>徳山鮓 ― 鮒ずし・熊鍋</span><span data-en>Tokuyama-zushi</span></div></div></div>
-      <div class="food-chip"><img class="fimg" src="images/food_wagyu.png" alt="近江牛"><div class="fc-body"><div class="fh"><span data-ja>近江牛</span><span data-en>Omi Beef</span></div><div class="fd"><span data-ja>ティファニー／橘菖 ― 鉄板・すき焼き</span><span data-en>Tiffany / Kissho</span></div></div></div>
-      <div class="food-chip"><img class="fimg" src="images/food_french.png" alt="近江フレンチ"><div class="fc-body"><div class="fh"><span data-ja>近江フレンチ</span><span data-en>Omi French</span></div><div class="fd"><span data-ja>La Cuisine Enju ― 記念日に</span><span data-en>La Cuisine Enju</span></div></div></div>
-      <div class="food-chip"><img class="fimg" src="images/food_kaiseki.png" alt="本格懐石"><div class="fc-body"><div class="fh"><span data-ja>本格懐石</span><span data-en>Kaiseki</span></div><div class="fd"><span data-ja>招福樓 ― ハレの日のもてなし</span><span data-en>Shofukuro</span></div></div></div>
+      <a class="food-chip" href="https://www.google.com/maps/search/?api=1&query=%E5%BE%B3%E5%B1%B1%E9%AE%93%20%E4%BD%99%E5%91%89" target="_blank" rel="noopener"><div class="fc-img"><img class="fimg" src="images/food_hakko.png" alt="発酵・ジビエ"></div><div class="fc-body"><div class="fh"><span data-ja>発酵・ジビエ</span><span data-en>Fermentation</span></div><div class="fd"><span data-ja>徳山鮓 ― 鮒ずし・熊鍋</span><span data-en>Tokuyama-zushi</span></div><div class="ftrivia"><span data-ja>鮒ずしは“なれずし”の原型とも言われる、千年の発酵食。</span><span data-en>Funazushi is said to be an origin of all nare-zushi — a thousand-year ferment.</span></div><div class="fmap"><span data-ja>📍 徳山鮓を地図で見る</span><span data-en>📍 View Tokuyama-zushi</span></div></div></a>
+      <a class="food-chip" href="https://www.google.com/maps/search/?api=1&query=%E8%BF%91%E6%B1%9F%E7%89%9B%20%E3%83%86%E3%82%A3%E3%83%95%E3%82%A1%E3%83%8B%E3%83%BC%20%E8%BF%91%E6%B1%9F%E5%85%AB%E5%B9%A1" target="_blank" rel="noopener"><div class="fc-img"><img class="fimg" src="images/food_wagyu.png" alt="近江牛"></div><div class="fc-body"><div class="fh"><span data-ja>近江牛</span><span data-en>Omi Beef</span></div><div class="fd"><span data-ja>ティファニー／橘菖 ― 鉄板・すき焼き</span><span data-en>Tiffany / Kissho</span></div><div class="ftrivia"><span data-ja>松阪・神戸と並ぶ日本三大和牛。江戸期は将軍家への献上品。</span><span data-en>One of Japan's three great wagyu, once presented to the shogun.</span></div><div class="fmap"><span data-ja>📍 ティファニーを地図で見る</span><span data-en>📍 View Tiffany</span></div></div></a>
+      <a class="food-chip" href="https://www.google.com/maps/search/?api=1&query=La%20Cuisine%20Enju%20%E5%BD%A6%E6%A0%B9" target="_blank" rel="noopener"><div class="fc-img"><img class="fimg" src="images/food_french.png" alt="近江フレンチ"></div><div class="fc-body"><div class="fh"><span data-ja>近江フレンチ</span><span data-en>Omi French</span></div><div class="fd"><span data-ja>La Cuisine Enju ― 記念日に</span><span data-en>La Cuisine Enju</span></div><div class="ftrivia"><span data-ja>近江牛や湖魚を、フランス料理の技で一皿に昇華。</span><span data-en>Omi beef and lake fish, elevated by French technique.</span></div><div class="fmap"><span data-ja>📍 La Cuisine Enjuを地図で見る</span><span data-en>📍 View La Cuisine Enju</span></div></div></a>
+      <a class="food-chip" href="https://www.google.com/maps/search/?api=1&query=%E6%8B%9B%E7%A6%8F%E6%A8%93%20%E5%85%AB%E6%97%A5%E5%B8%82" target="_blank" rel="noopener"><div class="fc-img"><img class="fimg" src="images/food_kaiseki.png" alt="本格懐石"></div><div class="fc-body"><div class="fh"><span data-ja>本格懐石</span><span data-en>Kaiseki</span></div><div class="fd"><span data-ja>招福樓 ― ハレの日のもてなし</span><span data-en>Shofukuro</span></div><div class="ftrivia"><span data-ja>茶の湯の心を映した、慶事にふさわしい正統の懐石。</span><span data-en>Authentic kaiseki in the spirit of the tea ceremony.</span></div><div class="fmap"><span data-ja>📍 招福樓を地図で見る</span><span data-en>📍 View Shofukuro</span></div></div></a>
     </div>
   </div>
 </section>

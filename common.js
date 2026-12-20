@@ -63,3 +63,18 @@ document.addEventListener('DOMContentLoaded', () => {
     initHeroVideo();
   }
 })();
+
+// ===== 開業準備中バナー（全ページ共通・再開時はこのブロックを削除） =====
+document.addEventListener('DOMContentLoaded', () => {
+  if (document.getElementById('prep-banner')) return;
+  const b = document.createElement('div');
+  b.id = 'prep-banner';
+  b.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:1500;background:#2B2118;color:#F4EEE2;text-align:center;font-size:13px;line-height:1.6;padding:10px 16px calc(10px + env(safe-area-inset-bottom, 0px))';
+  b.innerHTML = '<span data-ja>ただいま開業準備中です（2027年春以降オープン予定）。現在ご予約はお受けしておりません。</span>'
+    + '<span data-en>Opening soon (spring 2027 or later). Reservations are not available yet.</span>';
+  document.body.appendChild(b);
+  const h = b.offsetHeight;
+  document.body.style.paddingBottom = h + 'px';
+  const toTop = document.getElementById('to-top');
+  if (toTop) toTop.style.bottom = (h + 16) + 'px';
+});

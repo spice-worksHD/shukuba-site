@@ -48,8 +48,8 @@
       <span data-en>Breathing new life into century-old machiya townhouses.</span>
     </div>
     <a href="#booking" class="hero-cta">
-      <span data-ja>ご予約はこちら</span>
-      <span data-en>Book Your Stay</span>
+      <span data-ja>開業のご案内</span>
+      <span data-en>Opening Info</span>
     </a>
   </div>
   <div class="scroll-hint">
@@ -230,10 +230,18 @@
     <div class="section-label" data-ja>ご予約</div>
     <div class="section-label" data-en>Reservation</div>
     <h2 class="section-title">
-      <span data-ja>空室確認・予約</span>
-      <span data-en>Check Availability &amp; Reserve</span>
+      <span data-ja>開業準備中のご案内</span>
+      <span data-en>Opening Soon</span>
     </h2>
-    <div class="booking-form">
+    <!-- 開業準備中：予約受付停止中（再開時はこの案内を削除し、下の booking-form の display:none を外す） -->
+    <div class="booking-closed" style="max-width:640px;margin:0 auto;padding:32px 24px;background:#F4EEE2;border-radius:12px;text-align:center;line-height:1.9;color:#2B2118">
+      <p style="font-size:1.15em;font-weight:600;margin:0 0 12px" data-ja>ただいま開業準備中です</p>
+      <p style="font-size:1.15em;font-weight:600;margin:0 0 12px" data-en>Opening soon</p>
+      <p style="margin:0" data-ja>SHUKUBAは<strong>2027年春以降</strong>の開業に向けて準備を進めております。<br>現在、オンラインでのご予約はお受けしておりません。<br>開業の際は、このホームページにてご案内いたします。</p>
+      <p style="margin:0" data-en>SHUKUBA is preparing to open in <strong>spring 2027 or later</strong>.<br>Online reservations are not available at this time.<br>We will announce the opening on this website.</p>
+      <p style="margin:16px 0 0"><a href="contact.html" style="color:#1B6B5A;text-decoration:underline"><span data-ja>お問い合わせはこちら</span><span data-en>Contact us</span></a></p>
+    </div>
+    <div class="booking-form" style="display:none">
       <form id="booking-form" name="reservation" method="POST" onsubmit="submitForm(event)">
         <input type="hidden" name="paymentMethod" id="payment-method-input">
         <div id="booking-step-1">
@@ -961,6 +969,11 @@ async function submitForm(e) {
       await loadAvailability();
       checkIn = null; checkOut = null;
       renderCalendar();
+      backToForm();
+      return;
+    }
+    if (res.status === 503) {
+      alert(isJa ? 'ただいま開業準備中のため、ご予約はお受けしておりません。' : 'We are preparing to open and are not accepting reservations yet.');
       backToForm();
       return;
     }

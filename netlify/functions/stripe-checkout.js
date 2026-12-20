@@ -26,7 +26,13 @@ function calcTotal(pricingForRoom, checkin, checkout, guests) {
   return total;
 }
 
+// 開業準備中：オンライン予約の受付を停止（再開時は false に戻す）
+const BOOKING_CLOSED = true;
+
 export default async (req) => {
+  if (BOOKING_CLOSED) {
+    return new Response(JSON.stringify({ ok: false, error: 'booking_closed' }), { status: 503 });
+  }
   if (req.method !== 'POST') {
     return new Response(JSON.stringify({ ok: false, error: 'method_not_allowed' }), { status: 405 });
   }
